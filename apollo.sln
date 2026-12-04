@@ -29,6 +29,10 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "soul.xml.processor", "soul.
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "soul.xml.parser", "soul.xml.parser\soul.xml.parser.vcxproj", "{E40B0DFC-3E5A-4713-844D-E8E75C042512}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "apollo_inst", "apollo_inst\apollo_inst.vcxproj", "{86B78DEA-93C0-4525-9B7E-2BE601095AF2}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "soul.rex", "soul.rex\soul.rex.vcxproj", "{8A4C3043-4C4F-47EE-A6C0-5F9FA0F2F01A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -141,6 +145,22 @@ Global
 		{E40B0DFC-3E5A-4713-844D-E8E75C042512}.Release|x64.Build.0 = Release|x64
 		{E40B0DFC-3E5A-4713-844D-E8E75C042512}.Release|x86.ActiveCfg = Release|Win32
 		{E40B0DFC-3E5A-4713-844D-E8E75C042512}.Release|x86.Build.0 = Release|Win32
+		{86B78DEA-93C0-4525-9B7E-2BE601095AF2}.Debug|x64.ActiveCfg = Debug|x64
+		{86B78DEA-93C0-4525-9B7E-2BE601095AF2}.Debug|x64.Build.0 = Debug|x64
+		{86B78DEA-93C0-4525-9B7E-2BE601095AF2}.Debug|x86.ActiveCfg = Debug|Win32
+		{86B78DEA-93C0-4525-9B7E-2BE601095AF2}.Debug|x86.Build.0 = Debug|Win32
+		{86B78DEA-93C0-4525-9B7E-2BE601095AF2}.Release|x64.ActiveCfg = Release|x64
+		{86B78DEA-93C0-4525-9B7E-2BE601095AF2}.Release|x64.Build.0 = Release|x64
+		{86B78DEA-93C0-4525-9B7E-2BE601095AF2}.Release|x86.ActiveCfg = Release|Win32
+		{86B78DEA-93C0-4525-9B7E-2BE601095AF2}.Release|x86.Build.0 = Release|Win32
+		{8A4C3043-4C4F-47EE-A6C0-5F9FA0F2F01A}.Debug|x64.ActiveCfg = Debug|x64
+		{8A4C3043-4C4F-47EE-A6C0-5F9FA0F2F01A}.Debug|x64.Build.0 = Debug|x64
+		{8A4C3043-4C4F-47EE-A6C0-5F9FA0F2F01A}.Debug|x86.ActiveCfg = Debug|Win32
+		{8A4C3043-4C4F-47EE-A6C0-5F9FA0F2F01A}.Debug|x86.Build.0 = Debug|Win32
+		{8A4C3043-4C4F-47EE-A6C0-5F9FA0F2F01A}.Release|x64.ActiveCfg = Release|x64
+		{8A4C3043-4C4F-47EE-A6C0-5F9FA0F2F01A}.Release|x64.Build.0 = Release|x64
+		{8A4C3043-4C4F-47EE-A6C0-5F9FA0F2F01A}.Release|x86.ActiveCfg = Release|Win32
+		{8A4C3043-4C4F-47EE-A6C0-5F9FA0F2F01A}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
