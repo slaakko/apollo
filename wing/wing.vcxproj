@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{d2d71d51-e111-4055-8a8e-634ea0dd4c48}</ProjectGuid>
+    <RootNamespace>wing</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <TargetName>wing</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <TargetName>wing</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>
+      </SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>
+      </SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <BuildStlModules>true</BuildStlModules>
+      <DisableSpecificWarnings>4996</DisableSpecificWarnings>
+    </ClCompile>
+    <Link>
+      <SubSystem>
+      </SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <BuildStlModules>true</BuildStlModules>
+      <DisableSpecificWarnings>4996</DisableSpecificWarnings>
+    </ClCompile>
+    <Link>
+      <SubSystem>
+      </SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="ansi.cpp" />
+    <ClCompile Include="ansi.cppm" />
+    <ClCompile Include="application.cpp" />
+    <ClCompile Include="application.cppm" />
+    <ClCompile Include="base.cpp" />
+    <ClCompile Include="base.cppm" />
+    <ClCompile Include="bordered_control.cpp" />
+    <ClCompile Include="bordered_control.cppm" />
+    <ClCompile Include="buffer.cpp" />
+    <ClCompile Include="buffer.cppm" />
+    <ClCompile Include="button.cpp" />
+    <ClCompile Include="button.cppm" />
+    <ClCompile Include="check_box.cpp" />
+    <ClCompile Include="check_box.cppm" />
+    <ClCompile Include="clipboard.cpp" />
+    <ClCompile Include="clipboard.cppm" />
+    <ClCompile Include="color.cpp" />
+    <ClCompile Include="color.cppm" />
+    <ClCompile Include="combo_box.cpp" />
+    <ClCompile Include="combo_box.cppm" />
+    <ClCompile Include="component.cpp" />
+    <ClCompile Include="component.cppm" />
+    <ClCompile Include="console.cpp" />
+    <ClCompile Include="console.cppm" />
+    <ClCompile Include="container.cpp" />
+    <ClCompile Include="container.cppm" />
+    <ClCompile Include="container_control.cpp" />
+    <ClCompile Include="container_control.cppm" />
+    <ClCompile Include="control.cpp" />
+    <ClCompile Include="control.cppm" />
+    <ClCompile Include="cursor.cpp" />
+    <ClCompile Include="cursor.cppm" />
+    <ClCompile Include="dialog.cpp" />
+    <ClCompile Include="dialog.cppm" />
+    <ClCompile Include="edit_command.cpp" />
+    <ClCompile Include="edit_command.cppm" />
+    <ClCompile Include="edit_command_list.cpp" />
+    <ClCompile Include="edit_command_list.cppm" />
+    <ClCompile Include="environment.cpp" />
+    <ClCompile Include="environment.cppm" />
+    <ClCompile Include="event.cpp" />
+    <ClCompile Include="event.cppm" />
+    <ClCompile Include="file_util.cpp" />
+    <ClCompile Include="file_util.cppm" />
+    <ClCompile Include="graphics.cpp" />
+    <ClCompile Include="graphics.cppm" />
+    <ClCompile Include="group_box.cpp" />
+    <ClCompile Include="group_box.cppm" />
+    <ClCompile Include="icon.cpp" />
+    <ClCompile Include="icon.cppm" />
+    <ClCompile Include="icon_list_view.cpp" />
+    <ClCompile Include="icon_list_view.cppm" />
+    <ClCompile Include="image_list.cpp" />
+    <ClCompile Include="image_list.cppm" />
+    <ClCompile Include="init_done.cpp" />
+    <ClCompile Include="init_done.cppm" />
+    <ClCompile Include="installation.cpp" />
+    <ClCompile Include="installation.cppm" />
+    <ClCompile Include="keys.cpp" />
+    <ClCompile Include="keys.cppm" />
+    <ClCompile Include="label.cpp" />
+    <ClCompile Include="label.cppm" />
+    <ClCompile Include="list_box.cpp" />
+    <ClCompile Include="list_box.cppm" />
+    <ClCompile Include="list_view.cpp" />
+    <ClCompile Include="list_view.cppm" />
+    <ClCompile Include="log_view.cpp" />
+    <ClCompile Include="log_view.cppm" />
+    <ClCompile Include="manual_reset_event.cpp" />
+    <ClCompile Include="manual_reset_event.cppm" />
+    <ClCompile Include="menu.cpp" />
+    <ClCompile Include="menu.cppm" />
+    <ClCompile Include="message_box.cpp" />
+    <ClCompile Include="message_box.cppm" />
+    <ClCompile Include="metrics.cpp" />
+    <ClCompile Include="metrics.cppm" />
+    <ClCompile Include="padded_control.cpp" />
+    <ClCompile Include="padded_control.cppm" />
+    <ClCompile Include="panel.cpp" />
+    <ClCompile Include="panel.cppm" />
+    <ClCompile Include="path_view.cpp" />
+    <ClCompile Include="path_view.cppm" />
+    <ClCompile Include="progress_bar.cpp" />
+    <ClCompile Include="progress_bar.cppm" />
+    <ClCompile Include="radio_button.cpp" />
+    <ClCompile Include="radio_button.cppm" />
+    <ClCompile Include="registry.cpp" />
+    <ClCompile Include="registry.cppm" />
+    <ClCompile Include="resource_manager.cpp" />
+    <ClCompile Include="resource_manager.cppm" />
+    <ClCompile Include="scrollable_control.cpp" />
+    <ClCompile Include="scrollable_control.cppm" />
+    <ClCompile Include="shell.cpp" />
+    <ClCompile Include="shell.cppm" />
+    <ClCompile Include="source_code_view.cpp" />
+    <ClCompile Include="source_code_view.cppm" />
+    <ClCompile Include="split_container.cpp" />
+    <ClCompile Include="split_container.cppm" />
+    <ClCompile Include="status_bar.cpp" />
+    <ClCompile Include="status_bar.cppm" />
+    <ClCompile Include="tab_control.cpp" />
+    <ClCompile Include="tab_control.cppm" />
+    <ClCompile Include="text_box.cpp" />
+    <ClCompile Include="text_box.cppm" />
+    <ClCompile Include="text_view.cpp" />
+    <ClCompile Include="text_view.cppm" />
+    <ClCompile Include="tool_bar.cpp" />
+    <ClCompile Include="tool_bar.cppm" />
+    <ClCompile Include="tool_tip.cpp" />
+    <ClCompile Include="tool_tip.cppm" />
+    <ClCompile Include="tree_view.cpp" />
+    <ClCompile Include="tree_view.cppm" />
+    <ClCompile Include="window.cpp" />
+    <ClCompile Include="window.cppm" />
+    <ClCompile Include="window_manager.cpp" />
+    <ClCompile Include="window_manager.cppm" />
+    <ClCompile Include="wing.cppm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\soul.ast\soul.ast.vcxproj">
+      <Project>{6ec76088-d3db-445b-8c2a-813b8eae31e4}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\soul.lexer\soul.lexer.vcxproj">
+      <Project>{26682bbd-b766-4d8f-95e2-4c25b4f856d9}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\soul.xml.dom\soul.xml.dom.vcxproj">
+      <Project>{e6b58da4-d582-4f45-bc45-a4616bd59e0b}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\soul.xml.dom_parser\soul.xml.dom_parser.vcxproj">
+      <Project>{94c91204-c409-4ec1-a304-7fd3ff42016b}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\soul.xml.xpath\soul.xml.xpath.vcxproj">
+      <Project>{7be3043f-7f64-4f6a-a655-c42007ba45b6}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\util\util.vcxproj">
+      <Project>{7cf293df-bef9-41b5-9fc9-c21cc001780f}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>
