@@ -1,0 +1,30 @@
+4.0 4 eq % true
+(abc)(abc) eq % true
+(abc) /abc eq % true
+[1 2 3] dup eq % true
+[1 2 3] [1 2 3] eq % false
+4.0 4 ne % false
+(abc)(abc) ne % false
+(abc) /abc ne % false
+[1 2 3] dup ne % false
+[1 2 3] [1 2 3] ne % true
+2 3 lt % true
+2 2 lt % false
+(abc) (def) lt % true
+(abc) (abc) lt % false
+2 3 gt % false
+2 2 gt % false
+3 2 gt % true
+(abc) (def) gt % false
+(def) (abc) gt % true
+(abc) (abc) gt % false
+2 3 le % true
+2 2 le % true
+3 2 le % false
+(abc) (def) le % true
+(abc) (abc) le % true
+2 3 ge % false
+2 2 ge % true
+3 2 ge % true
+(abc) (def) ge % false
+(abc) (abc) ge % true

@@ -1,0 +1,18 @@
+<< /Duplex true
+   /PageSize [612 792]
+   /Collate false
+>>
+dup length pop
+begin
+/Foo 1 def
+/Foo load
+/Foo 2 store
+currentdict /Foo get
+currentdict /Foo 3 put
+currentdict /Foo known 
+currentdict /Foo undef
+currentdict /Foo known 
+/PageSize where
+/Foo where
+/add where
+end

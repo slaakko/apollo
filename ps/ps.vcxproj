@@ -113,6 +113,7 @@
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <BuildStlModules>true</BuildStlModules>
+      <DisableSpecificWarnings>4996</DisableSpecificWarnings>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -131,6 +132,7 @@
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <BuildStlModules>true</BuildStlModules>
+      <DisableSpecificWarnings>4996</DisableSpecificWarnings>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -139,7 +141,42 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="concrete_value.cpp" />
+    <ClCompile Include="concrete_value.cppm" />
+    <ClCompile Include="context.cpp" />
+    <ClCompile Include="context.cppm" />
+    <ClCompile Include="dictionary_stack.cpp" />
+    <ClCompile Include="dictionary_stack.cppm" />
+    <ClCompile Include="file_stream.cpp" />
+    <ClCompile Include="file_stream.cppm" />
+    <ClCompile Include="interpreter.cpp" />
+    <ClCompile Include="interpreter.cppm" />
+    <ClCompile Include="name_table.cpp" />
+    <ClCompile Include="name_table.cppm" />
+    <ClCompile Include="object.cpp" />
+    <ClCompile Include="object.cppm" />
+    <ClCompile Include="operand_stack.cpp" />
+    <ClCompile Include="operand_stack.cppm" />
+    <ClCompile Include="operator.cpp" />
+    <ClCompile Include="operator.cppm" />
     <ClCompile Include="ps.cppm" />
+    <ClCompile Include="scanner.cpp" />
+    <ClCompile Include="scanner.cppm" />
+    <ClCompile Include="stream.cpp" />
+    <ClCompile Include="stream.cppm" />
+    <ClCompile Include="string_stream.cpp" />
+    <ClCompile Include="string_stream.cppm" />
+    <ClCompile Include="token.cpp" />
+    <ClCompile Include="token.cppm" />
+    <ClCompile Include="value.cpp" />
+    <ClCompile Include="value.cppm" />
+    <ClCompile Include="vm.cpp" />
+    <ClCompile Include="vm.cppm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\util\util.vcxproj">
+      <Project>{7cf293df-bef9-41b5-9fc9-c21cc001780f}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
