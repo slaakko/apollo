@@ -7,7 +7,9 @@ module ps.context;
 
 namespace ps {
 
-Context::Context() : operandStack(nullptr), dictionaryStack(nullptr), localVm(nullptr), nameTable(nullptr), scanner(nullptr), proc(0)
+Context::Context() : 
+    interpreter(nullptr), operandStack(nullptr), dictionaryStack(nullptr), localVm(nullptr), nameTable(nullptr), scanner(nullptr), device(nullptr),
+    graphicsState(nullptr), graphicsStateStack(nullptr), proc(0)
 {
 }
 

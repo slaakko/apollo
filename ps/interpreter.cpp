@@ -10,8 +10,9 @@ import ps.op;
 
 namespace ps {
 
-Interpreter::Interpreter() 
+Interpreter::Interpreter(Context& context_) : context(context_)
 {
+    context.SetInterpreter(this);
     localVm.SetContext(&context);
     dictionaryStack.SetContext(&context);
     operandStack.SetContext(&context);
@@ -19,6 +20,7 @@ Interpreter::Interpreter()
     context.SetDictionaryStack(&dictionaryStack);
     context.SetLocalVm(&localVm);
     context.SetNameTable(&nameTable);
+    context.SetGraphicsStateStack(&graphicsStateStack);
     MakeTypes();
     MakeSystemDictionary();
     MakeGlobalDictionary();
@@ -27,6 +29,7 @@ Interpreter::Interpreter()
 
 void Interpreter::Execute(const std::string& fileName)
 {
+    graphicsState.reset(new GraphicsState(context));
     FileStream stream(fileName);
     scanner.SetStream(&stream);
     scanner.SetContext(&context);
@@ -172,6 +175,30 @@ void Interpreter::MakeSystemDictionary()
     systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("cvi")), &context)), std::unique_ptr<Object>(new Cvi()), &context);
     systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("cvr")), &context)), std::unique_ptr<Object>(new Cvr()), &context);
     systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("cvs")), &context)), std::unique_ptr<Object>(new Cvs()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("matrix")), &context)), std::unique_ptr<Object>(new Matrix()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("identmatrix")), &context)), 
+        std::unique_ptr<Object>(new IdentMatrix()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("defaultmatrix")), &context)),
+        std::unique_ptr<Object>(new DefaultMatrix()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("currentmatrix")), &context)),
+        std::unique_ptr<Object>(new CurrentMatrix()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("initmatrix")), &context)),
+        std::unique_ptr<Object>(new InitMatrix()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("setmatrix")), &context)),
+        std::unique_ptr<Object>(new SetMatrixOp()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("concat")), &context)), std::unique_ptr<Object>(new Concat()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("transform")), &context)), std::unique_ptr<Object>(new TransformOp()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("translate")), &context)), std::unique_ptr<Object>(new TranslateOp()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("scale")), &context)), std::unique_ptr<Object>(new ScaleOp()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("rotate")), &context)), std::unique_ptr<Object>(new RotateOp()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("null")), &context)), std::unique_ptr<Object>(new NullOp()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("gsave")), &context)), std::unique_ptr<Object>(new GSave()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("grestore")), &context)), std::unique_ptr<Object>(new GRestore()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("newpath")), &context)), std::unique_ptr<Object>(new NewPath()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("moveto")), &context)), std::unique_ptr<Object>(new MoveTo()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("lineto")), &context)), std::unique_ptr<Object>(new LineTo()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("closepath")), &context)), std::unique_ptr<Object>(new ClosePath()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("stroke")), &context)), std::unique_ptr<Object>(new Stroke()), &context);
     systemDictValue->SetReadOnly();
     dictionaryStack.PushDictionary(std::move(systemDict));
 }

@@ -10,6 +10,16 @@ import ps.object;
 
 export namespace ps {
 
+inline float rad2deg(float rad) noexcept
+{
+    return float(rad * 180.0 / std::numbers::pi);
+}
+
+inline float deg2rad(float deg) noexcept
+{
+    return float(deg * std::numbers::pi / 180.0);
+}
+
 class Pop : public Operator
 {
 public:
@@ -491,6 +501,120 @@ public:
 };
 
 class Cvs : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class Matrix : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class IdentMatrix : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class DefaultMatrix : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class CurrentMatrix : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class InitMatrix : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class SetMatrixOp : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class Concat : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class TransformOp : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class TranslateOp : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class ScaleOp : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class RotateOp : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class NullOp : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class GSave : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class GRestore : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class NewPath : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class MoveTo : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class LineTo : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class ClosePath : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class Stroke : public Operator
 {
 public:
     void Execute(Context* context) override;

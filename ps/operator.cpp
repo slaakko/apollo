@@ -7,7 +7,11 @@ module ps.op;
 
 import ps.context;
 import ps.concrete_value;
+import ps.device;
 import ps.dictionary_stack;
+import ps.graphics;
+import ps.graphics_state;
+import ps.matrix;
 import ps.name_table;
 import ps.operand_stack;
 import ps.string_stream;
@@ -304,16 +308,6 @@ constexpr int sin = 15;
 constexpr int exp = 16;
 constexpr int ln = 17;
 constexpr int log = 18;
-
-inline float rad2deg(float rad) noexcept
-{
-    return float(rad * 180.0 / std::numbers::pi);
-}
-
-inline float deg2rad(float deg) noexcept
-{
-    return float(deg * std::numbers::pi / 180.0);
-}
 
 template<typename T>
 struct left
@@ -1749,6 +1743,548 @@ void Cvs::Execute(Context* context)
     {
         throw std::runtime_error("cvs: type check error: " + context->GetScanner()->PositionStr());
     }
+}
+
+void Matrix::Execute(Context* context)
+{
+    std::vector<std::unique_ptr<Object>> elements;
+    elements.push_back(std::unique_ptr<Object>(new Real(1.0f)));
+    elements.push_back(std::unique_ptr<Object>(new Real(0.0f)));
+    elements.push_back(std::unique_ptr<Object>(new Real(0.0f)));
+    elements.push_back(std::unique_ptr<Object>(new Real(1.0f)));
+    elements.push_back(std::unique_ptr<Object>(new Real(0.0f)));
+    elements.push_back(std::unique_ptr<Object>(new Real(0.0f)));
+    ArrayValue* matrixValue = context->GetLocalVm()->MakeArrayValue(std::move(elements));
+    context->GetOperandStack()->Push(std::unique_ptr<Object>(new Array(matrixValue)));
+}
+
+void IdentMatrix::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("identmatrix: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> object = context->GetOperandStack()->Pop();
+    if (object->IsArray())
+    {
+        Array* matrix = static_cast<Array*>(object.get());
+        if (matrix->GetValue()->Length() != 6)
+        {
+            throw std::runtime_error("identmatrix: range check error: " + context->GetScanner()->PositionStr());
+        }
+        ArrayValue* matrixValue = matrix->GetValue();
+        matrixValue->Put(0, std::unique_ptr<Object>(new Real(1.0f)), context);
+        matrixValue->Put(1, std::unique_ptr<Object>(new Real(0.0f)), context);
+        matrixValue->Put(2, std::unique_ptr<Object>(new Real(0.0f)), context);
+        matrixValue->Put(3, std::unique_ptr<Object>(new Real(1.0f)), context);
+        matrixValue->Put(4, std::unique_ptr<Object>(new Real(0.0f)), context);
+        matrixValue->Put(5, std::unique_ptr<Object>(new Real(0.0f)), context);
+        context->GetOperandStack()->Push(std::unique_ptr<Object>(new Array(matrixValue)));
+    }
+    else
+    {
+        throw std::runtime_error("identmatrix: type check error: " + context->GetScanner()->PositionStr());
+    }
+}
+
+void DefaultMatrix::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("defaultmatrix: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> object = context->GetOperandStack()->Pop();
+    if (object->IsArray())
+    {
+        Array* matrix = static_cast<Array*>(object.get());
+        if (matrix->GetValue()->Length() != 6)
+        {
+            throw std::runtime_error("defaultmatrix: range check error: " + context->GetScanner()->PositionStr());
+        }
+        if (context->GetDevice())
+        {
+            context->GetDevice()->GetDefaultMatrix()->GetValue()->Copy(matrix, context);
+        }
+        else
+        {
+            throw std::runtime_error("defaultmatrix: device not set: " + context->GetScanner()->PositionStr());
+        }
+    }
+    else
+    {
+        throw std::runtime_error("defaultmatrix: type check error: " + context->GetScanner()->PositionStr());
+    }
+}
+
+void CurrentMatrix::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("currentmatrix: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> object = context->GetOperandStack()->Pop();
+    if (object->IsArray())
+    {
+        Array* matrix = static_cast<Array*>(object.get());
+        if (matrix->GetValue()->Length() != 6)
+        {
+            throw std::runtime_error("currentmatrix: range check error: " + context->GetScanner()->PositionStr());
+        }
+        GraphicsState* graphicsState = context->GetGraphicsState();
+        if (graphicsState)
+        {
+            graphicsState->Ctm()->GetValue()->Copy(matrix, context);
+        }
+        else
+        {
+            throw std::runtime_error("currentmatrix: graphics state not set: " + context->GetScanner()->PositionStr());
+        }
+    }
+    else
+    {
+        throw std::runtime_error("currentmatrix: type check error: " + context->GetScanner()->PositionStr());
+    }
+}
+
+void InitMatrix::Execute(Context* context)
+{
+    Device* device = context->GetDevice();
+    if (device)
+    {
+        GraphicsState* graphicsState = context->GetGraphicsState();
+        if (graphicsState)
+        {
+            graphicsState->SetCtm(device->GetDefaultMatrix());
+        }
+        else
+        {
+            throw std::runtime_error("initmatrix: graphics state not set: " + context->GetScanner()->PositionStr());
+        }
+    }
+    else
+    {
+        throw std::runtime_error("initmatrix: device not set: " + context->GetScanner()->PositionStr());
+    }
+}
+
+void SetMatrixOp::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("setmatrix: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> object = context->GetOperandStack()->Pop();
+    if (object->IsArray())
+    {
+        Array* matrix = static_cast<Array*>(object.get());
+        if (matrix->GetValue()->Length() != 6)
+        {
+            throw std::runtime_error("setmatrix: range check error: " + context->GetScanner()->PositionStr());
+        }
+        GraphicsState* graphicsState = context->GetGraphicsState();
+        if (graphicsState)
+        {
+            graphicsState->SetCtm(matrix);
+        }
+        else
+        {
+            throw std::runtime_error("setmatrix: graphics state not set: " + context->GetScanner()->PositionStr());
+        }
+    }
+    else
+    {
+        throw std::runtime_error("setmatrix: type check error: " + context->GetScanner()->PositionStr());
+    }
+}
+
+void Concat::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("concat: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> object = context->GetOperandStack()->Pop();
+    if (object->IsArray())
+    {
+        Array* matrix = static_cast<Array*>(object.get());
+        if (matrix->GetValue()->Length() != 6)
+        {
+            throw std::runtime_error("concat: range check error: " + context->GetScanner()->PositionStr());
+        }
+        GraphicsState* graphicsState = context->GetGraphicsState();
+        if (graphicsState)
+        {
+            Array* ctm = graphicsState->Ctm();
+            float a = 0.0f;
+            float b = 0.0f;
+            float c = 0.0f;
+            float d = 0.0f;
+            float tx = 0.0f;
+            float ty = 0.0f;
+            GetMatrix(matrix, a, b, c, d, tx, ty, context, "concat");
+            MultiplyMatrix(a, b, c, d, tx, ty, ctm, context, "concat");
+        }
+        else
+        {
+            throw std::runtime_error("concat: graphics state not set: " + context->GetScanner()->PositionStr());
+        }
+    }
+    else
+    {
+        throw std::runtime_error("concat: type check error: " + context->GetScanner()->PositionStr());
+    }
+}
+
+void TransformOp::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("transform: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> object = context->GetOperandStack()->Pop();
+    std::unique_ptr<Object> xobject;
+    std::unique_ptr<Object> yobject;
+    Array* matrix = nullptr;
+    float x = 0.0f;
+    float y = 0.0f;
+    if (object->IsArray())
+    {
+        matrix = static_cast<Array*>(object.get());
+        if (matrix->GetValue()->Length() != 6)
+        {
+            throw std::runtime_error("transform: range check error: " + context->GetScanner()->PositionStr());
+        }
+        if (context->GetOperandStack()->IsEmpty())
+        {
+            throw std::runtime_error("transform: stack underflow: " + context->GetScanner()->PositionStr());
+        }
+        yobject = context->GetOperandStack()->Pop();
+    }
+    else
+    {
+        matrix = context->GetGraphicsState()->Ctm();
+        yobject = std::move(object);
+    }
+    if (yobject->IsInteger())
+    {
+        Int* iy = static_cast<Int*>(yobject.get());
+        y = float(iy->GetValue());
+    }
+    else if (yobject->IsReal())
+    {
+        Real* ry = static_cast<Real*>(yobject.get());
+        y = ry->GetValue();
+    }
+    else
+    {
+        throw std::runtime_error("transform: type check error: " + context->GetScanner()->PositionStr());
+    }
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("transform: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    xobject = context->GetOperandStack()->Pop();
+    if (xobject->IsInteger())
+    {
+        Int* ix = static_cast<Int*>(xobject.get());
+        x = float(ix->GetValue());
+    }
+    else if (xobject->IsReal())
+    {
+        Real* rx = static_cast<Real*>(xobject.get());
+        x = rx->GetValue();
+    }
+    else
+    {
+        throw std::runtime_error("transform: type check error: " + context->GetScanner()->PositionStr());
+    }
+    Point pt(x, y);
+    Point result = Transform(pt, matrix, context, "transform");
+    context->GetOperandStack()->Push(std::unique_ptr<Object>(new Real(result.x)));
+    context->GetOperandStack()->Push(std::unique_ptr<Object>(new Real(result.y)));
+}
+
+void TranslateOp::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("translate: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> object = context->GetOperandStack()->Pop();
+    std::unique_ptr<Object> txObject;
+    std::unique_ptr<Object> tyObject;
+    bool matrixOp = false;
+    Array* matrix = nullptr;
+    float tx = 0.0f;
+    float ty = 0.0f;
+    if (object->IsArray())
+    {
+        matrix = static_cast<Array*>(object.get());
+        if (matrix->GetValue()->Length() != 6)
+        {
+            throw std::runtime_error("translate: range check error: " + context->GetScanner()->PositionStr());
+        }
+        if (context->GetOperandStack()->IsEmpty())
+        {
+            throw std::runtime_error("translate: stack underflow: " + context->GetScanner()->PositionStr());
+        }
+        matrixOp = true;
+        tyObject = context->GetOperandStack()->Pop();
+    }
+    else
+    {
+        matrix = context->GetGraphicsState()->Ctm();
+        tyObject = std::move(object);
+    }
+    if (tyObject->IsInteger())
+    {
+        Int* iy = static_cast<Int*>(tyObject.get());
+        ty = float(iy->GetValue());
+    }
+    else if (tyObject->IsReal())
+    {
+        Real* ry = static_cast<Real*>(tyObject.get());
+        ty = ry->GetValue();
+    }
+    else
+    {
+        throw std::runtime_error("translate: type check error: " + context->GetScanner()->PositionStr());
+    }
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("translate: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    txObject = context->GetOperandStack()->Pop();
+    if (txObject->IsInteger())
+    {
+        Int* ix = static_cast<Int*>(txObject.get());
+        tx = float(ix->GetValue());
+    }
+    else if (txObject->IsReal())
+    {
+        Real* rx = static_cast<Real*>(txObject.get());
+        tx = rx->GetValue();
+    }
+    else
+    {
+        throw std::runtime_error("translate: type check error: " + context->GetScanner()->PositionStr());
+    }
+    Translate(tx, ty, matrix, context, "translate");
+    if (matrixOp)
+    {
+        context->GetOperandStack()->Push(std::unique_ptr<Object>(matrix->Clone()));
+    }
+}
+
+void ScaleOp::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("scale: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> object = context->GetOperandStack()->Pop();
+    std::unique_ptr<Object> sxObject;
+    std::unique_ptr<Object> syObject;
+    bool matrixOp = false;
+    Array* matrix = nullptr;
+    float sx = 0.0f;
+    float sy = 0.0f;
+    if (object->IsArray())
+    {
+        matrix = static_cast<Array*>(object.get());
+        if (matrix->GetValue()->Length() != 6)
+        {
+            throw std::runtime_error("scale: range check error: " + context->GetScanner()->PositionStr());
+        }
+        if (context->GetOperandStack()->IsEmpty())
+        {
+            throw std::runtime_error("scale: stack underflow: " + context->GetScanner()->PositionStr());
+        }
+        matrixOp = true;
+        syObject = context->GetOperandStack()->Pop();
+    }
+    else
+    {
+        matrix = context->GetGraphicsState()->Ctm();
+        syObject = std::move(object);
+    }
+    if (syObject->IsInteger())
+    {
+        Int* iy = static_cast<Int*>(syObject.get());
+        sy = float(iy->GetValue());
+    }
+    else if (syObject->IsReal())
+    {
+        Real* ry = static_cast<Real*>(syObject.get());
+        sy = ry->GetValue();
+    }
+    else
+    {
+        throw std::runtime_error("scale: type check error: " + context->GetScanner()->PositionStr());
+    }
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("scale: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    sxObject = context->GetOperandStack()->Pop();
+    if (sxObject->IsInteger())
+    {
+        Int* ix = static_cast<Int*>(sxObject.get());
+        sx = float(ix->GetValue());
+    }
+    else if (sxObject->IsReal())
+    {
+        Real* rx = static_cast<Real*>(sxObject.get());
+        sx = rx->GetValue();
+    }
+    else
+    {
+        throw std::runtime_error("scale: type check error: " + context->GetScanner()->PositionStr());
+    }
+    Scale(sx, sy, matrix, context, "scale");
+    if (matrixOp)
+    {
+        context->GetOperandStack()->Push(std::unique_ptr<Object>(matrix->Clone()));
+    }
+}
+
+void RotateOp::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("rotate: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> object = context->GetOperandStack()->Pop();
+    std::unique_ptr<Object> angleObject;
+    bool matrixOp = false;
+    Array* matrix = nullptr;
+    float angle = 0.0f;
+    if (object->IsArray())
+    {
+        matrix = static_cast<Array*>(object.get());
+        if (matrix->GetValue()->Length() != 6)
+        {
+            throw std::runtime_error("rotate: range check error: " + context->GetScanner()->PositionStr());
+        }
+        if (context->GetOperandStack()->IsEmpty())
+        {
+            throw std::runtime_error("rotate: stack underflow: " + context->GetScanner()->PositionStr());
+        }
+        matrixOp = true;
+        angleObject = context->GetOperandStack()->Pop();
+    }
+    else
+    {
+        matrix = context->GetGraphicsState()->Ctm();
+        angleObject = std::move(object);
+    }
+    if (angleObject->IsInteger())
+    {
+        Int* iangle = static_cast<Int*>(angleObject.get());
+        angle = float(iangle->GetValue());
+    }
+    else if (angleObject->IsReal())
+    {
+        Real* rangle = static_cast<Real*>(angleObject.get());
+        angle = rangle->GetValue();
+    }
+    else
+    {
+        throw std::runtime_error("rotate: type check error: " + context->GetScanner()->PositionStr());
+    }
+    Rotate(angle, matrix, context, "rotate");
+    if (matrixOp)
+    {
+        context->GetOperandStack()->Push(std::unique_ptr<Object>(matrix->Clone()));
+    }
+}
+
+void NullOp::Execute(Context* context)
+{
+    context->GetOperandStack()->Push(std::unique_ptr<Object>(new Null(context->GetLocalVm()->GetNullValue())));
+}
+
+void GSave::Execute(Context* context)
+{
+    context->GetGraphicsStateStack()->Push(context->GetGraphicsState()->GetGState());
+}
+
+void GRestore::Execute(Context* context)
+{
+    context->GetGraphicsState()->SetGState(context->GetGraphicsStateStack()->Pop(context));
+}
+
+void NewPath::Execute(Context* context)
+{
+    context->GetGraphicsState()->NewPath();
+}
+
+void MoveTo::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("moveto: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> yobject = context->GetOperandStack()->Pop();
+    float y = AsReal(yobject.get(), context, "moveto");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("moveto: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> xobject = context->GetOperandStack()->Pop();
+    float x = AsReal(xobject.get(), context, "moveto");
+    Point currentPoint(x, y);
+    context->GetGraphicsState()->SetCurrentPoint(currentPoint);
+    Path* currentPath = context->GetGraphicsState()->CurrentPath();
+    currentPath->ResetClosed();
+    if (!currentPath->IsEmpty())
+    {
+        currentPath->AddSubpath();
+    }
+}
+
+void LineTo::Execute(Context* context)
+{
+    Point startPoint = context->GetGraphicsState()->CurrentPoint(context, "lineto");
+    Point startPointInDeviceCoords = Transform(startPoint, context->GetGraphicsState()->Ctm(), context, "lineto");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("moveto: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> yobject = context->GetOperandStack()->Pop();
+    float y = AsReal(yobject.get(), context, "lineto");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("moveto: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> xobject = context->GetOperandStack()->Pop();
+    float x = AsReal(xobject.get(), context, "lineto");
+    Point endPoint(x, y);
+    context->GetGraphicsState()->SetCurrentPoint(endPoint);
+    Point endPointInDeviceCoords = Transform(endPoint, context->GetGraphicsState()->Ctm(), context, "lineto");
+    Path* currentPath = context->GetGraphicsState()->CurrentPath();
+    currentPath->AddSegment(std::unique_ptr<PathSegment>(new Line(startPointInDeviceCoords, endPointInDeviceCoords)));
+    currentPath->ResetClosed();
+}
+
+void ClosePath::Execute(Context* context)
+{
+    Path* currentPath = context->GetGraphicsState()->CurrentPath();
+    if (currentPath->IsEmpty()) return;
+    if (currentPath->IsClosed()) return;
+    Point startPoint = context->GetGraphicsState()->CurrentPoint(context, "closepath");
+    Point startPointInDeviceCoords = Transform(startPoint, context->GetGraphicsState()->Ctm(), context, "closepath");
+    Point endPointInDeviceCoords = currentPath->Segments().front()->Start();
+    currentPath->AddSegment(std::unique_ptr<PathSegment>(new Line(startPointInDeviceCoords, endPointInDeviceCoords)));
+    context->GetGraphicsState()->SetCurrentPointUndefined();
+    currentPath->SetClosed();
+}
+
+void Stroke::Execute(Context* context)
+{
+    Graphics* graphics = context->GetDevice()->GetGraphics();
+    graphics->DrawPath(context->GetGraphicsState()->CurrentPath());
+    context->GetGraphicsState()->NewPath();
 }
 
 } // ps

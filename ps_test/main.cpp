@@ -4,11 +4,15 @@
 // =================================
 
 import std;
+import ps.context;
 import ps.interpreter;
+import ps.matrix;
 import util;
 
 int main(int argc, const char** argv)
 {
+    ps::matrix::Test();
+
     try
     {
         std::string fileName;
@@ -24,7 +28,8 @@ int main(int argc, const char** argv)
         {
             throw std::runtime_error("file not specified");
         }
-        ps::Interpreter interpreter;
+        ps::Context context;
+        ps::Interpreter interpreter(context);
         interpreter.Execute(fileName);
     }
     catch (const std::exception& ex)

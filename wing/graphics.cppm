@@ -26,6 +26,7 @@ using FontStyle = Gdiplus::FontStyle;
 using Unit = Gdiplus::Unit;
 using Graphics = Gdiplus::Graphics;
 using GraphicsState = Gdiplus::GraphicsState;
+using GraphicsPath = Gdiplus::GraphicsPath;
 using StringFormat = Gdiplus::StringFormat;
 using StringAlignment = Gdiplus::StringAlignment;
 using HotKeyPrefix = Gdiplus::HotkeyPrefix;
