@@ -1,0 +1,32 @@
+/inch {72 mul} def
+
+0 842 2 inch sub translate
+
+/sidelength {1 inch} def
+
+/square {
+    sidelength 0 rlineto
+	0 sidelength rlineto
+	sidelength neg 0 rlineto
+	0 sidelength neg rlineto
+} def
+
+newpath
+0.5 inch 0.5 inch moveto square
+0 setgray
+fill
+
+newpath
+0.75 inch 0.5 inch moveto square
+0.25 setgray
+fill
+
+newpath
+1 inch 0.5 inch moveto square
+0.5 setgray
+fill
+
+newpath
+1.25 inch 0.5 inch moveto square
+0.75 setgray
+fill

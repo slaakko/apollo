@@ -1,0 +1,26 @@
+/inch {72 mul} def
+/mm {inch 25.4 div} def
+/a4paperwidth 210 mm def
+/a4paperheight 297 mm def
+
+10 mm a4paperheight 20 mm sub translate
+
+0 0 mm 10 mm 0 90 arc stroke
+0 0 moveto 10 mm 0 lineto stroke
+0 0 moveto 0 10 mm lineto stroke
+
+0 -20 translate
+
+0 0 10 mm 0 270 arcn stroke
+0 0 moveto 10 mm 0 lineto stroke
+0 0 moveto 0 -10 mm lineto stroke
+
+0 -80 mm translate
+
+newpath
+0 0 moveto
+0 40 mm 40 mm 40 mm 5 mm arct
+40 mm 40 mm 40 mm 0 5 mm arct
+40 mm 0 lineto
+0 0 lineto
+stroke

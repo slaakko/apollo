@@ -6,19 +6,10 @@
 export module ps.op;
 
 import std;
+import ps.geometry;
 import ps.object;
 
 export namespace ps {
-
-inline float rad2deg(float rad) noexcept
-{
-    return float(rad * 180.0 / std::numbers::pi);
-}
-
-inline float deg2rad(float deg) noexcept
-{
-    return float(deg * std::numbers::pi / 180.0);
-}
 
 class Pop : public Operator
 {
@@ -590,6 +581,18 @@ public:
     void Execute(Context* context) override;
 };
 
+class ClipSave : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class ClipRestore : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
 class NewPath : public Operator
 {
 public:
@@ -602,7 +605,43 @@ public:
     void Execute(Context* context) override;
 };
 
+class RMoveTo : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
 class LineTo : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class RLineTo : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class ArcOp : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class ArcN : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class ArcT : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class ArcTo : public Operator
 {
 public:
     void Execute(Context* context) override;
@@ -615,6 +654,36 @@ public:
 };
 
 class Stroke : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class Fill : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class SetLineWidth : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class SetRbgColor : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class SetGray : public Operator
+{
+public:
+    void Execute(Context* context) override;
+};
+
+class Clip : public Operator
 {
 public:
     void Execute(Context* context) override;

@@ -153,6 +153,8 @@
     <ClCompile Include="file_stream.cppm" />
     <ClCompile Include="gdiplus_device.cpp" />
     <ClCompile Include="gdiplus_device.cppm" />
+    <ClCompile Include="geometry.cpp" />
+    <ClCompile Include="geometry.cppm" />
     <ClCompile Include="graphics.cpp" />
     <ClCompile Include="graphics.cppm" />
     <ClCompile Include="graphics_state.cpp" />

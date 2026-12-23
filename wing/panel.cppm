@@ -14,6 +14,8 @@ class Panel : public ContainerControl
 public:
     Panel(ControlCreateParams& createParams);
     bool IsPanel() const override { return true; }
+protected:
+    void OnPaint(PaintEventArgs& args) override;
 };
 
 } // wing

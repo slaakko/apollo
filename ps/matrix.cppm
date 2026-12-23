@@ -6,6 +6,7 @@
 export module ps.matrix;
 
 import std;
+import ps.geometry;
 import ps.graphics;
 import ps.object;
 

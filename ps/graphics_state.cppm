@@ -6,6 +6,7 @@
 export module ps.graphics_state;
 
 import std;
+import ps.geometry;
 import ps.graphics;
 import ps.object;
 import ps.shape;
@@ -38,22 +39,31 @@ public:
     Array* Ctm() const { return ctm.get(); }
     GState GetGState();
     void SetGState(GState&& gstate);
-    void SetCurrentPath(Path&& currentPath_);
+    inline bool HasCurrentPoint() const noexcept { return currentPointDefined; }
+    void SetCurrentPointUndefined() { currentPointDefined = false; }
     void SetCurrentPoint(Point pt);
     Point CurrentPoint(Context* context, const std::string& opName);
-    void SetCurrentPointUndefined() { currentPointDefined = false; }
+    void SetCurrentPath(Path&& currentPath_);
     Path* CurrentPath() noexcept { return &currentPath; }
     void NewPath();
+    inline LineCap CurrentLineCap() const noexcept { return lineCap; }
+    inline LineJoin CurrentLineJoin() const noexcept { return lineJoin; }
+    inline float CurrentLineWidth() const noexcept { return lineWidth; }
+    inline void SetLineWidth(float width) noexcept { lineWidth = width; }
+    inline float CurrentMiterLimit() const noexcept { return miterLimit; }
+    inline void SetRgbColor(float red, float green, float blue) noexcept { color = Color(red, green, blue); }
+    inline void SetGray(float gray) noexcept { color = Color(gray); }
+    inline const Color& CurrentColor() const noexcept { return color; }
 private:
     Context& context;
     std::unique_ptr<Array> ctm;
     bool currentPointDefined;
     Point currentPoint;
-    Point prevMoveToPoint;
     float lineWidth;
     LineCap lineCap;
     LineJoin lineJoin;
     float miterLimit;
+    Color color;
     Path currentPath;
 };
 

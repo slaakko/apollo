@@ -10,6 +10,7 @@ export import ps.context;
 export import ps.device;
 export import ps.dictionary_stack;
 export import ps.file_stream;
+export import ps.geometry;
 export import ps.gdiplus_device;
 export import ps.graphics;
 export import ps.graphics_state;

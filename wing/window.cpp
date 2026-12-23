@@ -138,7 +138,9 @@ Window::Window(WindowCreateParams& createParams) :
     focusedControl(nullptr),
     menuBar(nullptr),
     contextMenu(nullptr),
-    dialogResult(DialogResult::none)
+    dialogResult(DialogResult::none),
+    horizontalScrollBar(new ScrollBar(this, ScrollBarKind::horizontal)),
+    verticalScrollBar(new ScrollBar(this, ScrollBarKind::vertical))
 {
     if (Handle())
     {

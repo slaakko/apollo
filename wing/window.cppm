@@ -15,6 +15,7 @@ import wing.keys;
 import wing.event;
 import wing.base;
 import wing.graphics;
+import wing.scroll_bar;
 import std;
 
 export namespace wing {
@@ -118,6 +119,8 @@ public:
     void SetWindowState(WindowState newWindowState);
     WindowStateChangedEvent& WindowStateChanged() { return windowStateChanged; }
     void ShowWindow(int showCommand);
+    inline ScrollBar* HorizontalScrollBar() const noexcept { return horizontalScrollBar.get(); }
+    inline ScrollBar* VerticalScrollBar() const noexcept { return verticalScrollBar.get(); }
 protected:
     virtual void MouseUpNotification(MouseEventArgs& args);
     bool ProcessMessage(Message& msg) override;
@@ -152,6 +155,8 @@ private:
     WindowStateChangedEvent windowStateChanged;
     KeyPreviewMethod keyPreviewMethod;
     KeyPreviewMethod dialogKeyPreviewMethod;
+    std::unique_ptr<ScrollBar> horizontalScrollBar;
+    std::unique_ptr<ScrollBar> verticalScrollBar;
 };
 
 } // wing

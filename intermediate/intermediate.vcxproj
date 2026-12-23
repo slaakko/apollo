@@ -150,8 +150,20 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="clip_region.cpp" />
+    <ClCompile Include="clip_region.cppm" />
     <ClCompile Include="graphics.cpp" />
     <ClCompile Include="graphics.cppm" />
+    <ClCompile Include="graphic_tools.cpp" />
+    <ClCompile Include="graphic_tools.cppm" />
+    <ClCompile Include="page.cpp" />
+    <ClCompile Include="page.cppm" />
+    <ClCompile Include="path.cpp" />
+    <ClCompile Include="path.cppm" />
+    <ClCompile Include="path_maker.cpp" />
+    <ClCompile Include="path_maker.cppm" />
+    <ClCompile Include="shape.cpp" />
+    <ClCompile Include="shape.cppm" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

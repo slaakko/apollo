@@ -5,7 +5,6 @@
 
 module ps.interpreter;
 
-import ps.file_stream;
 import ps.op;
 
 namespace ps {
@@ -27,13 +26,20 @@ Interpreter::Interpreter(Context& context_) : context(context_)
     MakeUserDictionary();
 }
 
-void Interpreter::Execute(const std::string& fileName)
+void Interpreter::SetFileName(const std::string& fileName_)
 {
+    fileName = fileName_;
+    stream.reset(new FileStream(fileName));
+    scanner.reset(new Scanner());
+    scanner->SetStream(stream.get());
+    scanner->SetContext(&context);
+}
+
+void Interpreter::Execute(const std::string& fileName_)
+{
+    SetFileName(fileName_);
     graphicsState.reset(new GraphicsState(context));
-    FileStream stream(fileName);
-    scanner.SetStream(&stream);
-    scanner.SetContext(&context);
-    std::unique_ptr<Object> object = scanner.GetObject();
+    std::unique_ptr<Object> object = scanner->GetObject();
     while (object)
     {
         if (context.InProc())
@@ -55,8 +61,46 @@ void Interpreter::Execute(const std::string& fileName)
         {
             object->Execute(&context);
         }
-        object = scanner.GetObject();
+        object = scanner->GetObject();
     }
+}
+
+void Interpreter::MakePage()
+{
+    if (!graphicsState)
+    {
+        graphicsState.reset(new GraphicsState(context));
+    }
+    std::unique_ptr<Object> object = scanner->GetObject();
+    while (object)
+    {
+        if (context.InProc())
+        {
+            if (object->IsEndProc(&context))
+            {
+                object->Execute(&context);
+            }
+            else
+            {
+                operandStack.Push(std::move(object));
+            }
+        }
+        else if (object->IsLiteral())
+        {
+            operandStack.Push(std::move(object));
+        }
+        else
+        {
+            object->Execute(&context);
+        }
+        if (context.PageReady())
+        {
+            context.ResetPageReady();
+            return;
+        }
+        object = scanner->GetObject();
+    }
+    context.SetEnd();
 }
 
 void Interpreter::MakeTypes()
@@ -194,11 +238,28 @@ void Interpreter::MakeSystemDictionary()
     systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("null")), &context)), std::unique_ptr<Object>(new NullOp()), &context);
     systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("gsave")), &context)), std::unique_ptr<Object>(new GSave()), &context);
     systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("grestore")), &context)), std::unique_ptr<Object>(new GRestore()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("clipsave")), &context)), std::unique_ptr<Object>(new ClipSave()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("cliprestore")), &context)), 
+        std::unique_ptr<Object>(new ClipRestore()), &context);
     systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("newpath")), &context)), std::unique_ptr<Object>(new NewPath()), &context);
     systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("moveto")), &context)), std::unique_ptr<Object>(new MoveTo()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("rmoveto")), &context)), std::unique_ptr<Object>(new RMoveTo()), &context);
     systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("lineto")), &context)), std::unique_ptr<Object>(new LineTo()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("rlineto")), &context)), std::unique_ptr<Object>(new RLineTo()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("arc")), &context)), std::unique_ptr<Object>(new ArcOp()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("arcn")), &context)), std::unique_ptr<Object>(new ArcN()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("arct")), &context)), std::unique_ptr<Object>(new ArcT()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("arcto")), &context)), std::unique_ptr<Object>(new ArcTo()), &context);
     systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("closepath")), &context)), std::unique_ptr<Object>(new ClosePath()), &context);
     systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("stroke")), &context)), std::unique_ptr<Object>(new Stroke()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("fill")), &context)), std::unique_ptr<Object>(new Fill()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("clip")), &context)), std::unique_ptr<Object>(new Clip()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("setlinewidth")), &context)), 
+        std::unique_ptr<Object>(new SetLineWidth()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("setrgbcolor")), &context)), 
+        std::unique_ptr<Object>(new SetRbgColor()), &context);
+    systemDictValue->Def(std::unique_ptr<Object>(new Name(nameTable.GetNameId(MakeStringRep("setgray")), &context)),
+        std::unique_ptr<Object>(new SetGray()), &context);
     systemDictValue->SetReadOnly();
     dictionaryStack.PushDictionary(std::move(systemDict));
 }

@@ -32,6 +32,16 @@ void Line::Accept(PathMaker& pathMaker)
     pathMaker.Visit(*this);
 }
 
+Arc::Arc(Point start_, Point center_, float radius_, float angle1_, float angle2_) : 
+    PathSegment(start_), center(center_), radius(radius_), angle1(angle1_), angle2(angle2_)
+{
+}
+
+void Arc::Accept(PathMaker& pathMaker)
+{
+    pathMaker.Visit(*this);
+}
+
 Path::Path() : closed(false)
 {
 }
@@ -72,6 +82,23 @@ void Path::AddSubpath()
 void Path::AddSegment(std::unique_ptr<PathSegment>&& segment)
 {
     segments.push_back(std::move(segment));
+}
+
+Color::Color(float gray_) : red(gray_), green(gray_), blue(gray_)
+{
+}
+
+Color::Color(float red_, float green_, float blue_) : red(red_), green(green_), blue(blue_)
+{
+}
+
+Pen::Pen(LineCap lineCap_, LineJoin lineJoin_, float lineWidth_, float miterLimit_, const Color& color_) : 
+    lineCap(lineCap_), lineJoin(lineJoin_), lineWidth(lineWidth_), miterLimit(miterLimit_), color(color_)
+{
+}
+
+Brush::Brush(const Color& color_) : color(color_)
+{
 }
 
 Graphics::Graphics()

@@ -67,6 +67,7 @@ struct BorderedControlCreateParams
     BorderedControlCreateParams& ThreeDOuterBottomRightEdgeColor(const Color& color);
     BorderedControlCreateParams& ThreeDInnerLeftTopEdgeColor(const Color& color);
     BorderedControlCreateParams& ThreeDInnerRightBottomEdgeColor(const Color& color);
+    BorderedControlCreateParams& Defaults() { return *this; }
     ControlCreateParams controlCreateParams;
     Control* child;
     BorderStyle borderStyle;

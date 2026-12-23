@@ -18,6 +18,7 @@ class Scanner;
 class Device;
 class GraphicsState;
 class GraphicsStateStack;
+class ClippingPathStack;
 
 class Context
 {
@@ -44,6 +45,14 @@ public:
     inline GraphicsState* GetGraphicsState() const noexcept { return graphicsState; }
     inline void SetGraphicsStateStack(GraphicsStateStack* graphicsStateStack_) noexcept { graphicsStateStack = graphicsStateStack_; }
     inline GraphicsStateStack* GetGraphicsStateStack() const noexcept { return graphicsStateStack; }
+    inline void SetClippingPathStack(ClippingPathStack* clippingPathStack_) noexcept { clippingPathStack = clippingPathStack_; }
+    inline ClippingPathStack* GetClippingPathStack() const noexcept { return clippingPathStack; }
+    inline bool PageReady() const noexcept { return pageReady; }
+    inline void SetPageReady() noexcept { pageReady = true; }
+    inline void ResetPageReady() noexcept { pageReady = false; }
+    inline bool End() const noexcept { return end; }
+    inline void SetEnd() { end = true; }
+    inline void SetResetEnd() { end = false; }
 private:
     Interpreter* interpreter;
     OperandStack* operandStack;
@@ -54,7 +63,10 @@ private:
     Device* device;
     GraphicsState* graphicsState;
     GraphicsStateStack* graphicsStateStack;
+    ClippingPathStack* clippingPathStack;
     int proc;
+    bool pageReady;
+    bool end;
 };
 
 } // ps

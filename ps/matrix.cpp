@@ -32,30 +32,32 @@ float AsReal(Object* o, Context* context, const std::string& opName)
 
 void GetMatrix(Array* matrix, float& a, float& b, float& c, float& d, float& tx, float& ty, Context* context, const std::string& opName)
 {
-    if (matrix->GetValue()->Length() != 6)
+    ArrayValue* matrixValue = matrix->GetValue();
+    if (matrixValue->Length() != 6)
     {
         throw std::runtime_error(opName + ": range check error: " + context->GetScanner()->PositionStr());
     }
-    a = AsReal(matrix->GetValue()->Get(0, context), context, opName);
-    b = AsReal(matrix->GetValue()->Get(1, context), context, opName);
-    c = AsReal(matrix->GetValue()->Get(2, context), context, opName);
-    d = AsReal(matrix->GetValue()->Get(3, context), context, opName);
-    tx = AsReal(matrix->GetValue()->Get(4, context), context, opName);
-    ty = AsReal(matrix->GetValue()->Get(5, context), context, opName);
+    a = AsReal(matrixValue->Get(0, context), context, opName);
+    b = AsReal(matrixValue->Get(1, context), context, opName);
+    c = AsReal(matrixValue->Get(2, context), context, opName);
+    d = AsReal(matrixValue->Get(3, context), context, opName);
+    tx = AsReal(matrixValue->Get(4, context), context, opName);
+    ty = AsReal(matrixValue->Get(5, context), context, opName);
 }
 
 void SetMatrix(Array* matrix, float a, float b, float c, float d, float tx, float ty, Context* context, const std::string& opName)
 {
-    if (matrix->GetValue()->Length() != 6)
+    ArrayValue* matrixValue = matrix->GetValue();
+    if (matrixValue->Length() != 6)
     {
         throw std::runtime_error(opName + ": range check error: " + context->GetScanner()->PositionStr());
     }
-    matrix->GetValue()->Put(0, std::unique_ptr<Object>(new Real(a)), context);
-    matrix->GetValue()->Put(1, std::unique_ptr<Object>(new Real(b)), context);
-    matrix->GetValue()->Put(2, std::unique_ptr<Object>(new Real(c)), context);
-    matrix->GetValue()->Put(3, std::unique_ptr<Object>(new Real(d)), context);
-    matrix->GetValue()->Put(4, std::unique_ptr<Object>(new Real(tx)), context);
-    matrix->GetValue()->Put(5, std::unique_ptr<Object>(new Real(ty)), context);
+    matrixValue->Put(0, std::unique_ptr<Object>(new Real(a)), context);
+    matrixValue->Put(1, std::unique_ptr<Object>(new Real(b)), context);
+    matrixValue->Put(2, std::unique_ptr<Object>(new Real(c)), context);
+    matrixValue->Put(3, std::unique_ptr<Object>(new Real(d)), context);
+    matrixValue->Put(4, std::unique_ptr<Object>(new Real(tx)), context);
+    matrixValue->Put(5, std::unique_ptr<Object>(new Real(ty)), context);
 }
 
 void MultiplyMatrix(float a, float b, float c, float d, float tx, float ty, Array* matrix, Context* context, const std::string& opName)
@@ -90,7 +92,7 @@ void Rotate(float angle, Array* matrix, Context* context, const std::string& opN
 {
     float cosAngle = std::cos(deg2rad(angle));
     float sinAngle = std::sin(deg2rad(angle));
-    MultiplyMatrix(cosAngle, sinAngle, -sinAngle, cosAngle, 0, 0, matrix, context, opName);
+    MultiplyMatrix(cosAngle, -sinAngle, sinAngle, cosAngle, 0, 0, matrix, context, opName);
 }
 
 Point Transform(Point pt, Array* matrix, Context* context, const std::string& opName)

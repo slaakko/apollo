@@ -90,6 +90,16 @@ export namespace wing {
         return WS_OVERLAPPEDWINDOW;
     }
 
+    inline int HScrollWindowStyle()
+    {
+        return WS_HSCROLL;
+    }
+
+    inline int VScrollWindowStyle()
+    {
+        return WS_VSCROLL;
+    }
+
     inline Point DefaultLocation()
     {
         return Point(CW_USEDEFAULT, CW_USEDEFAULT);

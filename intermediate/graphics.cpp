@@ -3,77 +3,89 @@
 // Distributed under the MIT license
 // =================================
 
+module;
+#include <Windows.h>
+#include <Gdiplus.h>
+
 module intermediate.graphics;
+
+import intermediate.path;
+import intermediate.path_maker;
 
 namespace intermediate {
 
-class GraphicsPathMaker : public ps::PathMaker
-{
-public:
-    GraphicsPathMaker();
-    wing::GraphicsPath* GetGraphicsPath() { return graphicsPath.get(); }
-    void BeginVisit(ps::Path& path) override;
-    void EndVisit(ps::Path& path) override;
-    void Visit(ps::Line& line) override;
-private:
-    std::vector<std::unique_ptr<wing::GraphicsPath>> graphicsPaths;
-    std::unique_ptr<wing::GraphicsPath> graphicsPath;
-};
-
-GraphicsPathMaker::GraphicsPathMaker() : graphicsPaths(), graphicsPath()
-{
-}
-
-void GraphicsPathMaker::BeginVisit(ps::Path& path)
-{
-    if (graphicsPath)
-    {
-        graphicsPaths.push_back(std::move(graphicsPath));
-    }
-    graphicsPath.reset(new wing::GraphicsPath());
-}
-
-void GraphicsPathMaker::EndVisit(ps::Path& path)
-{
-    if (!graphicsPaths.empty())
-    {
-        Gdiplus::Status status = graphicsPath->AddPath(graphicsPaths.back().get(), false);
-        if (status != Gdiplus::Status::Ok)
-        {
-            throw wing::GdiPlusException(status);
-        }
-    }
-}
-
-void GraphicsPathMaker::Visit(ps::Line& line)
-{
-    ps::Point start = line.Start();
-    ps::Point end = line.End();
-    Gdiplus::Status status = graphicsPath->AddLine(start.x, start.y, end.x, end.y);
-    if (status != Gdiplus::Status::Ok)
-    {
-        throw wing::GdiPlusException(status);
-    }
-}
-
-Graphics::Graphics(wing::Graphics* gdiplusGraphics_) : ps::Graphics(), gdiplusGraphics(gdiplusGraphics_)
+Graphics::Graphics(wing::Graphics* gdiplusGraphics_, GraphicTools* tools_) : ps::Graphics(), gdiplusGraphics(gdiplusGraphics_), tools(tools_), currentPage(nullptr)
 {
     gdiplusGraphics->SetPageUnit(Gdiplus::UnitPoint);
 }
 
-void Graphics::DrawPath(ps::Path* path)
+ps::Pen Graphics::MakePen(ps::GraphicsState* graphicsState)
 {
-    GraphicsPathMaker graphicsPathMaker;
-    path->MakePath(graphicsPathMaker);
-    wing::GraphicsPath* graphicsPath = graphicsPathMaker.GetGraphicsPath();
-    if (graphicsPath)
+    ps::Pen pen(graphicsState->CurrentLineCap(), graphicsState->CurrentLineJoin(), graphicsState->CurrentLineWidth(), graphicsState->CurrentMiterLimit(), 
+        graphicsState->CurrentColor());
+    return pen;
+}
+
+ps::Brush Graphics::MakeBrush(ps::GraphicsState* graphicsState)
+{
+    ps::Brush brush(graphicsState->CurrentColor());
+    return brush;
+}
+
+void Graphics::DrawPath(ps::Path* psPath, ps::Pen* psPen)
+{
+    PathMaker pathMaker;
+    psPath->MakePath(pathMaker);
+    std::unique_ptr<Path> path = pathMaker.GetPath();
+    wing::Pen* pen = tools->PsPen2WingPen(psPen);
+    path->SetPen(pen);
+    if (currentPage)
     {
-        Gdiplus::Pen pen(Gdiplus::Color::Black, 1.0f);
-        Gdiplus::Status status = gdiplusGraphics->DrawPath(&pen, graphicsPath);
-        if (status != Gdiplus::Status::Ok)
-        {
-            throw wing::GdiPlusException(status);
-        }
+        currentPage->AddShape(std::move(path));
+    }
+}
+
+void Graphics::FillPath(ps::Path* psPath, ps::Brush* psBrush)
+{
+    PathMaker pathMaker;
+    psPath->MakePath(pathMaker);
+    std::unique_ptr<Path> path = pathMaker.GetPath();
+    wing::Brush* brush = tools->PsBrush2WingBrush(psBrush);
+    path->SetBrush(brush);
+    path->Fill();
+    if (currentPage)
+    {
+        currentPage->AddShape(std::move(path));
+    }
+}
+
+void Graphics::SetClip(ps::Path* psPath)
+{
+    PathMaker pathMaker;
+    psPath->MakePath(pathMaker);
+    std::unique_ptr<Path> path = pathMaker.GetPath();
+    std::unique_ptr<wing::Region> region(new wing::Region(path->GetGraphicsPath()));
+    ClipRegion clipRegion(std::move(region));
+    std::unique_ptr<ClipRegionShape> clipRegionShape(new ClipRegionShape(std::move(clipRegion)));
+    if (currentPage)
+    {
+        currentPage->AddShape(std::move(clipRegionShape));
+    }
+}
+
+void Graphics::ClipSave()
+{
+    if (currentPage)
+    {
+        currentPage->AddShape(std::unique_ptr<Shape>(new intermediate::ClipSave()));
+    }
+}
+
+void Graphics::ClipRestore()
+{
+    if (currentPage)
+    {
+        currentPage->AddShape(std::unique_ptr<Shape>(new intermediate::ClipRestore()));
     }
 }
 

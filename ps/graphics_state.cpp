@@ -20,7 +20,8 @@ GState::GState() : a(), b(), c(), d(), tx(), ty(), currentPointDefined(false), c
 }
 
 GraphicsState::GraphicsState(Context& context_) : 
-    context(context_), currentPointDefined(false), currentPoint(Point()), lineWidth(1.0f), lineCap(LineCap::butt), lineJoin(LineJoin::miter), miterLimit(10.0f)
+    context(context_), currentPointDefined(false), currentPoint(Point()), lineWidth(1.0f), lineCap(LineCap::butt), lineJoin(LineJoin::miter), miterLimit(10.0f),
+    color(0.0f, 0.0f, 0.0f)
 {
     context.SetGraphicsState(this);
     Device* device = context.GetDevice();

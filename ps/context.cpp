@@ -9,7 +9,7 @@ namespace ps {
 
 Context::Context() : 
     interpreter(nullptr), operandStack(nullptr), dictionaryStack(nullptr), localVm(nullptr), nameTable(nullptr), scanner(nullptr), device(nullptr),
-    graphicsState(nullptr), graphicsStateStack(nullptr), proc(0)
+    graphicsState(nullptr), graphicsStateStack(nullptr), clippingPathStack(nullptr), proc(0), pageReady(false), end(false)
 {
 }
 

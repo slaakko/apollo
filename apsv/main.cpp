@@ -3,6 +3,8 @@
 // Distributed under the MIT license
 // =================================
 
+//  Apollo PostScript Viewer
+
 #include <Windows.h>
 
 import std;

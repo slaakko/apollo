@@ -19,8 +19,8 @@ GdiplusDevice::GdiplusDevice(Context& context_) : Device(context_)
     Context* context = GetContext();
     context->SetDevice(this);
     Array* defaultMatrix = context->GetDevice()->GetDefaultMatrix();
-    Translate(0, 842, defaultMatrix, context, "defaultmatrix");
     Scale(1, -1, defaultMatrix, context, "defaultmatrix");
+    Translate(0, -842, defaultMatrix, context, "defaultmatrix");
 }
 
 } // ps

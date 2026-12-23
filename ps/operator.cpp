@@ -9,6 +9,7 @@ import ps.context;
 import ps.concrete_value;
 import ps.device;
 import ps.dictionary_stack;
+import ps.geometry;
 import ps.graphics;
 import ps.graphics_state;
 import ps.matrix;
@@ -1768,11 +1769,11 @@ void IdentMatrix::Execute(Context* context)
     if (object->IsArray())
     {
         Array* matrix = static_cast<Array*>(object.get());
-        if (matrix->GetValue()->Length() != 6)
+        ArrayValue* matrixValue = matrix->GetValue();
+        if (matrixValue->Length() != 6)
         {
             throw std::runtime_error("identmatrix: range check error: " + context->GetScanner()->PositionStr());
         }
-        ArrayValue* matrixValue = matrix->GetValue();
         matrixValue->Put(0, std::unique_ptr<Object>(new Real(1.0f)), context);
         matrixValue->Put(1, std::unique_ptr<Object>(new Real(0.0f)), context);
         matrixValue->Put(2, std::unique_ptr<Object>(new Real(0.0f)), context);
@@ -2207,11 +2208,23 @@ void NullOp::Execute(Context* context)
 void GSave::Execute(Context* context)
 {
     context->GetGraphicsStateStack()->Push(context->GetGraphicsState()->GetGState());
+    context->GetDevice()->GetGraphics()->ClipSave();
 }
 
 void GRestore::Execute(Context* context)
 {
     context->GetGraphicsState()->SetGState(context->GetGraphicsStateStack()->Pop(context));
+    context->GetDevice()->GetGraphics()->ClipRestore();
+}
+
+void ClipSave::Execute(Context* context)
+{
+    context->GetDevice()->GetGraphics()->ClipSave();
+}
+
+void ClipRestore::Execute(Context* context)
+{
+    context->GetDevice()->GetGraphics()->ClipRestore();
 }
 
 void NewPath::Execute(Context* context)
@@ -2243,19 +2256,45 @@ void MoveTo::Execute(Context* context)
     }
 }
 
+void RMoveTo::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("rmoveto: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> dyobject = context->GetOperandStack()->Pop();
+    float dy = AsReal(dyobject.get(), context, "rmoveto");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("rmoveto: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> dxobject = context->GetOperandStack()->Pop();
+    float dx = AsReal(dxobject.get(), context, "rmoveto");
+    Point currentPoint = context->GetGraphicsState()->CurrentPoint(context, "rmoveto");
+    currentPoint.x += dx;
+    currentPoint.y += dy;
+    context->GetGraphicsState()->SetCurrentPoint(currentPoint);
+    Path* currentPath = context->GetGraphicsState()->CurrentPath();
+    currentPath->ResetClosed();
+    if (!currentPath->IsEmpty())
+    {
+        currentPath->AddSubpath();
+    }
+}
+
 void LineTo::Execute(Context* context)
 {
     Point startPoint = context->GetGraphicsState()->CurrentPoint(context, "lineto");
     Point startPointInDeviceCoords = Transform(startPoint, context->GetGraphicsState()->Ctm(), context, "lineto");
     if (context->GetOperandStack()->IsEmpty())
     {
-        throw std::runtime_error("moveto: stack underflow: " + context->GetScanner()->PositionStr());
+        throw std::runtime_error("lineto: stack underflow: " + context->GetScanner()->PositionStr());
     }
     std::unique_ptr<Object> yobject = context->GetOperandStack()->Pop();
     float y = AsReal(yobject.get(), context, "lineto");
     if (context->GetOperandStack()->IsEmpty())
     {
-        throw std::runtime_error("moveto: stack underflow: " + context->GetScanner()->PositionStr());
+        throw std::runtime_error("lineto: stack underflow: " + context->GetScanner()->PositionStr());
     }
     std::unique_ptr<Object> xobject = context->GetOperandStack()->Pop();
     float x = AsReal(xobject.get(), context, "lineto");
@@ -2265,6 +2304,230 @@ void LineTo::Execute(Context* context)
     Path* currentPath = context->GetGraphicsState()->CurrentPath();
     currentPath->AddSegment(std::unique_ptr<PathSegment>(new Line(startPointInDeviceCoords, endPointInDeviceCoords)));
     currentPath->ResetClosed();
+}
+
+void RLineTo::Execute(Context* context)
+{
+    Point startPoint = context->GetGraphicsState()->CurrentPoint(context, "rlineto");
+    Point startPointInDeviceCoords = Transform(startPoint, context->GetGraphicsState()->Ctm(), context, "rlineto");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("rlineto: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> dyobject = context->GetOperandStack()->Pop();
+    float dy = AsReal(dyobject.get(), context, "rlineto");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("rlineto: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> dxobject = context->GetOperandStack()->Pop();
+    float dx = AsReal(dxobject.get(), context, "rlineto");
+    Point endPoint(startPoint.x + dx, startPoint.y + dy);
+    context->GetGraphicsState()->SetCurrentPoint(endPoint);
+    Point endPointInDeviceCoords = Transform(endPoint, context->GetGraphicsState()->Ctm(), context, "rlineto");
+    Path* currentPath = context->GetGraphicsState()->CurrentPath();
+    currentPath->AddSegment(std::unique_ptr<PathSegment>(new Line(startPointInDeviceCoords, endPointInDeviceCoords)));
+    currentPath->ResetClosed();
+}
+
+void ArcOp::Execute(Context* context)
+{
+    Point startPoint;
+    if (context->GetGraphicsState()->HasCurrentPoint())
+    {
+        startPoint = context->GetGraphicsState()->CurrentPoint(context, "arc");
+    }
+    Point startPointInDeviceCoords = Transform(startPoint, context->GetGraphicsState()->Ctm(), context, "arc");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arc: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> angle2Object = context->GetOperandStack()->Pop();
+    float angle2 = AsReal(angle2Object.get(), context, "arc");;
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arc: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> angle1Object = context->GetOperandStack()->Pop();
+    float angle1 = AsReal(angle1Object.get(), context, "arc");;
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arc: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> robject = context->GetOperandStack()->Pop();
+    float radius = AsReal(robject.get(), context, "arc");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arc: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> yobject = context->GetOperandStack()->Pop();
+    float y = AsReal(yobject.get(), context, "arc");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arc: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> xobject = context->GetOperandStack()->Pop();
+    float x = AsReal(xobject.get(), context, "arc");
+    Point centerPointInDeviceCoords = Transform(Point(x, y), context->GetGraphicsState()->Ctm(), context, "arc");
+    Path* currentPath = context->GetGraphicsState()->CurrentPath();
+    currentPath->AddSegment(std::unique_ptr<PathSegment>(new Arc(startPointInDeviceCoords, centerPointInDeviceCoords, radius, angle1, angle2)));
+}
+
+void ArcN::Execute(Context* context)
+{
+    Point startPoint;
+    if (context->GetGraphicsState()->HasCurrentPoint())
+    {
+        startPoint = context->GetGraphicsState()->CurrentPoint(context, "arcn");
+    }
+    Point startPointInDeviceCoords = Transform(startPoint, context->GetGraphicsState()->Ctm(), context, "arcn");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arcn: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> angle2Object = context->GetOperandStack()->Pop();
+    float angle2 = AsReal(angle2Object.get(), context, "arcn");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arcn: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> angle1Object = context->GetOperandStack()->Pop();
+    float angle1 = AsReal(angle1Object.get(), context, "arcn");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arcn: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> robject = context->GetOperandStack()->Pop();
+    float radius = AsReal(robject.get(), context, "arcn");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arcn: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> yobject = context->GetOperandStack()->Pop();
+    float y = AsReal(yobject.get(), context, "arcn");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arcn: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> xobject = context->GetOperandStack()->Pop();
+    float x = AsReal(xobject.get(), context, "arcn");
+    Point centerPointInDeviceCoords = Transform(Point(x, y), context->GetGraphicsState()->Ctm(), context, "arcn");
+    Path* currentPath = context->GetGraphicsState()->CurrentPath();
+    while (angle2 > angle1)
+    {
+        angle2 -= 360;
+    }
+    currentPath->AddSegment(std::unique_ptr<PathSegment>(new Arc(startPointInDeviceCoords, centerPointInDeviceCoords, radius, angle1, angle2)));
+}
+
+void ArcT::Execute(Context* context)
+{
+    Point p = context->GetGraphicsState()->CurrentPoint(context, "arct");
+    Point startPointInDeviceCoords = Transform(p, context->GetGraphicsState()->Ctm(), context, "arct");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arct: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> robject = context->GetOperandStack()->Pop();
+    float radius = AsReal(robject.get(), context, "arct");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arct: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> y2object = context->GetOperandStack()->Pop();
+    float y2 = AsReal(y2object.get(), context, "arct");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arct: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> x2object = context->GetOperandStack()->Pop();
+    float x2 = AsReal(x2object.get(), context, "arct");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arct: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> y1object = context->GetOperandStack()->Pop();
+    float y1 = AsReal(y1object.get(), context, "arct");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arct: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> x1object = context->GetOperandStack()->Pop();
+    float x1 = AsReal(x1object.get(), context, "arct");
+    Point q(x1, y1);
+    Point r(x2, y2);
+    Point t0;
+    Point t1;
+    Point o;
+    float angle1 = 0;
+    float angle2 = 0;
+    ComputeTangentPointsOfCircleAndTwoLines(p, q, r, radius, t0, t1, o, angle1, angle2);
+    Point t0PointInDeviceCoords = Transform(t0, context->GetGraphicsState()->Ctm(), context, "arct");
+    Point centerPointInDeviceCoords = Transform(o, context->GetGraphicsState()->Ctm(), context, "arct");
+    Path* currentPath = context->GetGraphicsState()->CurrentPath();
+    if (p != t0)
+    {
+        currentPath->AddSegment(std::unique_ptr<PathSegment>(new Line(startPointInDeviceCoords, t0PointInDeviceCoords)));
+    }
+    currentPath->AddSegment(std::unique_ptr<PathSegment>(new Arc(t0PointInDeviceCoords, centerPointInDeviceCoords, radius, angle1, angle2)));
+    context->GetGraphicsState()->SetCurrentPoint(t1);
+}
+
+void ArcTo::Execute(Context* context)
+{
+    Point p = context->GetGraphicsState()->CurrentPoint(context, "arct");
+    Point startPointInDeviceCoords = Transform(p, context->GetGraphicsState()->Ctm(), context, "arct");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arct: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> robject = context->GetOperandStack()->Pop();
+    float radius = AsReal(robject.get(), context, "arct");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arct: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> y2object = context->GetOperandStack()->Pop();
+    float y2 = AsReal(y2object.get(), context, "arct");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arct: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> x2object = context->GetOperandStack()->Pop();
+    float x2 = AsReal(x2object.get(), context, "arct");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arct: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> y1object = context->GetOperandStack()->Pop();
+    float y1 = AsReal(y1object.get(), context, "arct");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("arct: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> x1object = context->GetOperandStack()->Pop();
+    float x1 = AsReal(x1object.get(), context, "arct");
+    Point q(x1, y1);
+    Point r(x2, y2);
+    Point t0;
+    Point t1;
+    Point o;
+    float angle1 = 0;
+    float angle2 = 0;
+    ComputeTangentPointsOfCircleAndTwoLines(p, q, r, radius, t0, t1, o, angle1, angle2);
+    Point t0PointInDeviceCoords = Transform(t0, context->GetGraphicsState()->Ctm(), context, "arct");
+    Point centerPointInDeviceCoords = Transform(o, context->GetGraphicsState()->Ctm(), context, "arct");
+    Path* currentPath = context->GetGraphicsState()->CurrentPath();
+    if (p != t0)
+    {
+        currentPath->AddSegment(std::unique_ptr<PathSegment>(new Line(startPointInDeviceCoords, t0PointInDeviceCoords)));
+    }
+    currentPath->AddSegment(std::unique_ptr<PathSegment>(new Arc(t0PointInDeviceCoords, centerPointInDeviceCoords, radius, angle1, angle2)));
+    context->GetGraphicsState()->SetCurrentPoint(t1);
+    context->GetOperandStack()->Push(std::unique_ptr<Object>(new Real(t0.x)));
+    context->GetOperandStack()->Push(std::unique_ptr<Object>(new Real(t0.y)));
+    context->GetOperandStack()->Push(std::unique_ptr<Object>(new Real(t1.x)));
+    context->GetOperandStack()->Push(std::unique_ptr<Object>(new Real(t1.y)));
 }
 
 void ClosePath::Execute(Context* context)
@@ -2283,8 +2546,68 @@ void ClosePath::Execute(Context* context)
 void Stroke::Execute(Context* context)
 {
     Graphics* graphics = context->GetDevice()->GetGraphics();
-    graphics->DrawPath(context->GetGraphicsState()->CurrentPath());
+    Pen pen = graphics->MakePen(context->GetGraphicsState());
+    graphics->DrawPath(context->GetGraphicsState()->CurrentPath(), &pen);
     context->GetGraphicsState()->NewPath();
+}
+
+void Fill::Execute(Context* context)
+{
+    Graphics* graphics = context->GetDevice()->GetGraphics();
+    Brush brush = graphics->MakeBrush(context->GetGraphicsState());
+    graphics->FillPath(context->GetGraphicsState()->CurrentPath(), &brush);
+    context->GetGraphicsState()->NewPath();
+}
+
+void Clip::Execute(Context* context)
+{
+    Graphics* graphics = context->GetDevice()->GetGraphics();
+    graphics->SetClip(context->GetGraphicsState()->CurrentPath());
+}
+
+void SetLineWidth::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("setlinewidth: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> widthObject = context->GetOperandStack()->Pop();
+    float width = AsReal(widthObject.get(), context, "setlinewidth");
+    context->GetGraphicsState()->SetLineWidth(width);
+}
+
+void SetRbgColor::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("setrgbcolor: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> blueObject = context->GetOperandStack()->Pop();
+    float blue = AsReal(blueObject.get(), context, "setrgbcolor");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("setrgbcolor: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> greenObject = context->GetOperandStack()->Pop();
+    float green = AsReal(greenObject.get(), context, "setrgbcolor");
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("setrgbcolor: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> redObject = context->GetOperandStack()->Pop();
+    float red = AsReal(redObject.get(), context, "setrgbcolor");
+    context->GetGraphicsState()->SetRgbColor(red, green, blue);
+}
+
+void SetGray::Execute(Context* context)
+{
+    if (context->GetOperandStack()->IsEmpty())
+    {
+        throw std::runtime_error("setgray: stack underflow: " + context->GetScanner()->PositionStr());
+    }
+    std::unique_ptr<Object> grayObject = context->GetOperandStack()->Pop();
+    float gray = AsReal(grayObject.get(), context, "setgray");
+    context->GetGraphicsState()->SetGray(gray);
 }
 
 } // ps

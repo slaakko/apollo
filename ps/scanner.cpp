@@ -647,7 +647,7 @@ Token Scanner::GetToken()
                 switch (byte)
                 {
                     case nul: case tab: case lf: case ff: case cr: case sp: case begin_comment:
-                    case lparen: case rparen: case langle: case rangle: case lbrace: case rbrace:
+                    case lparen: case rparen: case langle: case rangle: case lbrace: case rbrace: case lbracket: case rbracket:
                     {
                         PutBackByte(byte);
                         state = START;

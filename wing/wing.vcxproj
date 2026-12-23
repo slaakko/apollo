@@ -233,6 +233,8 @@
     <ClCompile Include="resource_manager.cppm" />
     <ClCompile Include="scrollable_control.cpp" />
     <ClCompile Include="scrollable_control.cppm" />
+    <ClCompile Include="scroll_bar.cpp" />
+    <ClCompile Include="scroll_bar.cppm" />
     <ClCompile Include="shell.cpp" />
     <ClCompile Include="shell.cppm" />
     <ClCompile Include="source_code_view.cpp" />

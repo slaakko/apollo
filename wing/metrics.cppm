@@ -14,34 +14,39 @@ export namespace wing {
 const float inchMM = 25.4f;
 const float pointMM = 0.351450f;
 
-inline float InchToMM(float inches)
+inline float InchToMM(float inches) noexcept
 {
     return inches * inchMM;
 }
 
-inline float MMToInch(float mm)
+inline float MMToInch(float mm) noexcept
 {
     return mm / inchMM;
 }
 
-inline float PointToMM(float points)
+inline float PointToMM(float points) noexcept
 {
     return points * pointMM;
 }
 
-inline float MMToPoint(float mm)
+inline float MMToPoint(float mm) noexcept
 {
     return mm / pointMM;
 }
 
-inline int MMToPixels(float mm, float dpi)
+inline int MMToPixels(float mm, float dpi) noexcept
 {
     return static_cast<int>(mm * dpi / inchMM);
 }
 
-inline float PixelsToMM(int pixels, float dpi)
+inline float PixelsToMM(int pixels, float dpi) noexcept
 {
     return pixels * inchMM / dpi;
+}
+
+inline int PointToPixels(float points, float dpi) noexcept
+{
+    return MMToPixels(PointToMM(points), dpi);
 }
 
 std::string GetDefaultMetricsFilePath();
